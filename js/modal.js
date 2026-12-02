@@ -10,24 +10,23 @@ import {
 let currentUser = null;
 let editingId = null;
 
+const JAKUBEC_DEPARTMENTS = [
+    "Montáže 1, 3",
+    "Lakovna"
+];
+
 export function initModal(user) {
 
     currentUser = user;
 
     const btn =
-        document.getElementById(
-            "addRequestBtn"
-        );
+        document.getElementById("addRequestBtn");
 
     const modal =
-        document.getElementById(
-            "modal"
-        );
+        document.getElementById("modal");
 
     const modalContent =
-        document.querySelector(
-            ".modal-content"
-        );
+        document.querySelector(".modal-content");
 
     if (btn) {
         btn.onclick = () => {
@@ -35,56 +34,111 @@ export function initModal(user) {
         };
     }
 
-    modal.addEventListener(
-        "click",
-        closeModal
-    );
+    modal.addEventListener("click", closeModal);
 
     modalContent.addEventListener(
         "click",
         e => e.stopPropagation()
     );
 
-    window.saveRequest =
-        saveRequest;
-
-    window.closeModal =
-        closeModal;
+    window.saveRequest = saveRequest;
+    window.closeModal = closeModal;
 }
 
+function isJakubec() {
+
+    const username =
+        (
+            currentUser?.username ||
+            currentUser?.Username ||
+            ""
+        ).toLowerCase();
+
+    return username === "jakubec";
+}
+
+function setDepartmentOptions(selectedDepartment = "") {
+
+    const department =
+        document.getElementById("department");
+
+    department.innerHTML = "";
+
+    let departments = [];
+
+    // EDITACE EXISTUJÍCÍHO POŽADAVKU
+    if (editingId !== null) {
+
+        // Při editaci zachováme původní středisko.
+        // Platí i pro HR a ADMIN, kteří mohou
+        // upravovat požadavky z jiných středisek.
+
+        departments = [
+            selectedDepartment
+        ];
+
+    }
+
+    // NOVÝ POŽADAVEK – JAKUBEC
+    else if (isJakubec()) {
+
+        departments = [
+            "Montáže 1, 3",
+            "Lakovna"
+        ];
+
+    }
+
+    // NOVÝ POŽADAVEK – OSTATNÍ UŽIVATELÉ
+    else {
+
+        departments = [
+            currentUser?.department ||
+            currentUser?.Department ||
+            ""
+        ];
+    }
+
+    departments.forEach(value => {
+
+        const option =
+            document.createElement("option");
+
+        option.value = value;
+        option.textContent =
+            value || "Nevybráno";
+
+        department.appendChild(option);
+    });
+
+    department.value =
+        selectedDepartment || departments[0] || "";
+
+    // Editace je vždy zamčená.
+    // Při vytváření může vybírat pouze Jakubec.
+    department.disabled =
+        editingId !== null || !isJakubec();
+}
 function openAddModal() {
 
     editingId = null;
 
-    document.getElementById(
-        "modalTitle"
-    ).innerText =
+    document.getElementById("modalTitle").innerText =
         "Nová pozice";
 
     clearFields();
 
-    document.getElementById(
-        "positionsCount"
-    ).value = 1;
+    document.getElementById("positionsCount").value = 1;
 
     document.getElementById(
         "positionsCountContainer"
     ).style.display = "block";
 
-    document.getElementById(
-        "department"
-    ).value =
-        currentUser.department || "";
-
-    document.getElementById(
-        "department"
-    ).readOnly = true;
+    setDepartmentOptions();
 
     applyRoleVisibility();
 
-    document.getElementById(
-        "status"
-    ).value = "NEW";
+    document.getElementById("status").value = "NEW";
 
     showModal();
 }
@@ -93,75 +147,46 @@ export function openEditModal(row) {
 
     editingId = row.Id;
 
-    document.getElementById(
-        "modalTitle"
-    ).innerText =
+    document.getElementById("modalTitle").innerText =
         "Editace pozice";
 
     document.getElementById(
         "positionsCountContainer"
     ).style.display = "none";
 
-    document.getElementById(
-        "workerType"
-    ).value =
+    document.getElementById("workerType").value =
         row.WorkerType || "";
 
-    document.getElementById(
-        "department"
-    ).value =
-        row.Department || "";
+    setDepartmentOptions(row.Department || "");
 
-    document.getElementById(
-        "department"
-    ).readOnly = true;
-
-    document.getElementById(
-        "positionName"
-    ).value =
+    document.getElementById("positionName").value =
         row.PositionName || "";
 
-    document.getElementById(
-        "neededDate"
-    ).value =
-        formatInputDate(
-            row.NeededDate
-        );
+    document.getElementById("neededDate").value =
+        formatInputDate(row.NeededDate);
 
-    document.getElementById(
-        "candidateName"
-    ).value =
+    document.getElementById("candidateName").value =
         row.CandidateName || "";
 
-    document.getElementById(
-        "expectedStartDate"
-    ).value =
-        formatInputDate(
-            row.ExpectedStartDate
-        );
+    document.getElementById("expectedStartDate").value =
+        formatInputDate(row.ExpectedStartDate);
 
-    document.getElementById(
-        "note"
-    ).value =
+    document.getElementById("note").value =
         row.Note || "";
 
     applyRoleVisibility();
 
     const status =
-        document.getElementById(
-            "status"
-        );
+        document.getElementById("status");
 
     if (
         status.querySelector(
             `option[value="${row.Status}"]`
         )
     ) {
-        status.value =
-            row.Status;
+        status.value = row.Status;
     } else {
-        status.value =
-            "NEW";
+        status.value = "NEW";
     }
 
     showModal();
@@ -181,22 +206,16 @@ function applyRoleVisibility() {
         role === "ADMIN";
 
     const hrFields =
-        document.querySelectorAll(
-            ".hr-fields"
-        );
+        document.querySelectorAll(".hr-fields");
 
     hrFields.forEach(el => {
 
         el.style.display =
-            isHR
-                ? "block"
-                : "none";
+            isHR ? "block" : "none";
     });
 
     const status =
-        document.getElementById(
-            "status"
-        );
+        document.getElementById("status");
 
     if (!status) return;
 
@@ -245,21 +264,13 @@ function clearFields() {
 
 function showModal() {
 
-    document
-        .getElementById(
-            "modal"
-        )
-        .style.display =
+    document.getElementById("modal").style.display =
         "block";
 }
 
 function closeModal() {
 
-    document
-        .getElementById(
-            "modal"
-        )
-        .style.display =
+    document.getElementById("modal").style.display =
         "none";
 }
 
@@ -268,66 +279,46 @@ async function saveRequest() {
     const payload = {
 
         workerType:
-        document.getElementById(
-            "workerType"
-        ).value,
+        document.getElementById("workerType").value,
+
+        department:
+        document.getElementById("department").value,
 
         positionName:
-        document.getElementById(
-            "positionName"
-        ).value,
+        document.getElementById("positionName").value,
 
         positionsCount:
             parseInt(
-                document.getElementById(
-                    "positionsCount"
-                ).value || 1
+                document.getElementById("positionsCount").value || 1
             ),
 
         neededDate:
-        document.getElementById(
-            "neededDate"
-        ).value,
+        document.getElementById("neededDate").value,
 
         candidateName:
-        document.getElementById(
-            "candidateName"
-        ).value,
+        document.getElementById("candidateName").value,
 
         expectedStartDate:
-        document.getElementById(
-            "expectedStartDate"
-        ).value,
+        document.getElementById("expectedStartDate").value,
 
         status:
-        document.getElementById(
-            "status"
-        ).value,
+        document.getElementById("status").value,
 
         note:
-        document.getElementById(
-            "note"
-        ).value
+        document.getElementById("note").value
     };
 
     let result;
 
     if (editingId) {
 
-        payload.id =
-            editingId;
+        payload.id = editingId;
 
-        result =
-            await updateRequest(
-                payload
-            );
+        result = await updateRequest(payload);
 
     } else {
 
-        result =
-            await createRequest(
-                payload
-            );
+        result = await createRequest(payload);
     }
 
     if (result.success) {
@@ -338,13 +329,9 @@ async function saveRequest() {
 
     } else {
 
-        alert(
-            "Chyba při ukládání"
-        );
+        alert("Chyba při ukládání");
 
-        console.error(
-            result
-        );
+        console.error(result);
     }
 }
 
@@ -352,10 +339,7 @@ function formatInputDate(value) {
 
     if (!value) return "";
 
-    const date =
-        new Date(value);
+    const date = new Date(value);
 
-    return date
-        .toISOString()
-        .split("T")[0];
+    return date.toISOString().split("T")[0];
 }

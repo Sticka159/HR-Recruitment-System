@@ -1,10 +1,11 @@
+
 <?php
 
-require 'db.php';
+require_once __DIR__ . '/db.php';
 
 session_start();
 
-header('Content-Type: application/json');
+header('Content-Type: application/json; charset=utf-8');
 
 $state = $_POST['state'] ?? '';
 
@@ -12,8 +13,69 @@ switch ($state) {
 
     case 'CREATE_REQUEST':
 
+        $username = strtolower(
+            trim($_SESSION['username'] ?? '')
+        );
+
+        $department = $_SESSION['department'] ?? '';
+
+        /*
+         * =====================================================
+         * URČENÍ STŘEDISKA
+         * =====================================================
+         */
+
+        if ($username === 'jakubec') {
+
+            $allowedDepartments = [
+                'Montáže 1, 3',
+                'Lakovna'
+            ];
+
+            $requestedDepartment = trim(
+                $_POST['department'] ?? ''
+            );
+
+            if (
+                !in_array(
+                    $requestedDepartment,
+                    $allowedDepartments,
+                    true
+                )
+            ) {
+
+                http_response_code(400);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Invalid department.'
+                ]);
+
+                exit;
+            }
+
+            $department = $requestedDepartment;
+        }
+
+        /*
+         * =====================================================
+         * POČET POZIC
+         * =====================================================
+         */
+
+        $positionsCount = max(
+            1,
+            intval($_POST['positionsCount'] ?? 1)
+        );
+
+        /*
+         * =====================================================
+         * INSERT
+         * =====================================================
+         */
+
         $sql = "
-            INSERT INTO RecruitmentRequests
+            INSERT INTO dbo.RecruitmentRequests
             (
                 CreatedAt,
                 CreatedBy,
@@ -47,25 +109,19 @@ switch ($state) {
             )
         ";
 
-        $positionsCount =
-            max(
-                1,
-                intval(
-                    $_POST['positionsCount'] ?? 1
-                )
-            );
-
         $params = [
 
             $_SESSION['user_id'],
 
             $_POST['workerType'] ?? '',
 
-            $_SESSION['department'],
+            $department,
 
             $_POST['positionName'] ?? '',
 
-            $_POST['neededDate'] ?? null,
+            ($_POST['neededDate'] ?? '') === ''
+                ? null
+                : $_POST['neededDate'],
 
             ($_POST['candidateName'] ?? '') === ''
                 ? null
@@ -80,11 +136,13 @@ switch ($state) {
             $_POST['note'] ?? ''
         ];
 
-        for (
-            $i = 0;
-            $i < $positionsCount;
-            $i++
-        ) {
+        /*
+         * =====================================================
+         * VYTVOŘENÍ POŽADAVKŮ
+         * =====================================================
+         */
+
+        for ($i = 0; $i < $positionsCount; $i++) {
 
             $stmt = sqlsrv_query(
                 $conn,
@@ -94,9 +152,11 @@ switch ($state) {
 
             if ($stmt === false) {
 
+                http_response_code(500);
+
                 echo json_encode([
-                    "success" => false,
-                    "error" => sqlsrv_errors()
+                    'success' => false,
+                    'error' => sqlsrv_errors()
                 ]);
 
                 exit;
@@ -104,15 +164,21 @@ switch ($state) {
         }
 
         echo json_encode([
-            "success" => true
+            'success' => true
         ]);
 
         break;
 
+
     default:
 
+        http_response_code(400);
+
         echo json_encode([
-            "success" => false,
-            "message" => "Unknown state"
+            'success' => false,
+            'message' => 'Unknown state'
         ]);
+
+        break;
 }
+
