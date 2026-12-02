@@ -1,3 +1,4 @@
+
 <?php
 
 /*
@@ -25,8 +26,6 @@ session_start();
 
 /*
  * Create a fresh session ID.
- * This ensures the browser receives a new cookie
- * with the SameSite=None and Secure attributes.
  */
 
 session_regenerate_id(true);
@@ -151,7 +150,7 @@ $params = [
         $redirectUri,
 
     'response_mode' =>
-        'form_post',
+        'query',
 
     'scope' =>
         'openid profile email',
