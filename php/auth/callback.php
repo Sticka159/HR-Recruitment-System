@@ -35,13 +35,13 @@ error_log(
 );
 
 error_log(
-    'ENTRA CALLBACK: get_code='
-    . (isset($_GET['code']) ? 'YES' : 'NO')
+    'ENTRA CALLBACK: post_code='
+    . (isset($_POST['code']) ? 'YES' : 'NO')
 );
 
 error_log(
-    'ENTRA CALLBACK: get_state='
-    . (isset($_GET['state']) ? 'YES' : 'NO')
+    'ENTRA CALLBACK: post_state='
+    . (isset($_POST['state']) ? 'YES' : 'NO')
 );
 
 error_log(
@@ -49,12 +49,12 @@ error_log(
     . (isset($_SESSION['entra_state']) ? 'YES' : 'NO')
 );
 
-if (isset($_GET['state'])) {
+if (isset($_POST['state'])) {
 
     error_log(
         'ENTRA CALLBACK: received_state_hash='
         . substr(
-            hash('sha256', $_GET['state']),
+            hash('sha256', $_POST['state']),
             0,
             12
         )
@@ -81,8 +81,8 @@ if (isset($_SESSION['entra_state'])) {
  */
 
 if (
-    !isset($_GET['code']) ||
-    !isset($_GET['state'])
+    !isset($_POST['code']) ||
+    !isset($_POST['state'])
 ) {
 
     error_log(
@@ -107,7 +107,7 @@ if (
     !isset($_SESSION['entra_state']) ||
     !hash_equals(
         $_SESSION['entra_state'],
-        $_GET['state']
+        $_POST['state']
     )
 ) {
 
@@ -126,7 +126,9 @@ error_log(
     'ENTRA CALLBACK: STATE VALIDATION OK'
 );
 
-unset($_SESSION['entra_state']);
+unset(
+    $_SESSION['entra_state']
+);
 
 
 /*
@@ -135,7 +137,7 @@ unset($_SESSION['entra_state']);
  * =====================================================
  */
 
-$code = $_GET['code'];
+$code = $_POST['code'];
 
 
 /*
@@ -144,10 +146,17 @@ $code = $_GET['code'];
  * =====================================================
  */
 
-$tenantId = getenv('ENTRA_TENANT_ID');
-$clientId = getenv('ENTRA_CLIENT_ID');
-$clientSecret = getenv('ENTRA_CLIENT_SECRET');
-$redirectUri = getenv('ENTRA_REDIRECT_URI');
+$tenantId =
+    getenv('ENTRA_TENANT_ID');
+
+$clientId =
+    getenv('ENTRA_CLIENT_ID');
+
+$clientSecret =
+    getenv('ENTRA_CLIENT_SECRET');
+
+$redirectUri =
+    getenv('ENTRA_REDIRECT_URI');
 
 if (
     !$tenantId ||
@@ -181,17 +190,23 @@ $tokenUrl =
 
 $postData = [
 
-    'client_id' => $clientId,
+    'client_id' =>
+        $clientId,
 
-    'client_secret' => $clientSecret,
+    'client_secret' =>
+        $clientSecret,
 
-    'grant_type' => 'authorization_code',
+    'grant_type' =>
+        'authorization_code',
 
-    'code' => $code,
+    'code' =>
+        $code,
 
-    'redirect_uri' => $redirectUri,
+    'redirect_uri' =>
+        $redirectUri,
 
-    'scope' => 'openid profile email'
+    'scope' =>
+        'openid profile email'
 ];
 
 $ch = curl_init($tokenUrl);
@@ -200,18 +215,22 @@ curl_setopt_array(
     $ch,
     [
 
-        CURLOPT_POST => true,
+        CURLOPT_POST =>
+            true,
 
         CURLOPT_POSTFIELDS =>
             http_build_query($postData),
 
-        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_RETURNTRANSFER =>
+            true,
 
-        CURLOPT_HTTPHEADER => [
-            'Content-Type: application/x-www-form-urlencoded'
-        ],
+        CURLOPT_HTTPHEADER =>
+            [
+                'Content-Type: application/x-www-form-urlencoded'
+            ],
 
-        CURLOPT_TIMEOUT => 15
+        CURLOPT_TIMEOUT =>
+            15
 
     ]
 );
@@ -242,6 +261,7 @@ if (
 
     exit;
 }
+
 
 $tokenData = json_decode(
     $response,
@@ -462,19 +482,26 @@ if (!$user) {
  * =====================================================
  */
 
-$_SESSION['user_id'] = $user['Id'];
+$_SESSION['user_id'] =
+    $user['Id'];
 
-$_SESSION['username'] = $user['Username'];
+$_SESSION['username'] =
+    $user['Username'];
 
-$_SESSION['role'] = $user['Role'];
+$_SESSION['role'] =
+    $user['Role'];
 
-$_SESSION['department'] = $user['Department'];
+$_SESSION['department'] =
+    $user['Department'];
 
-$_SESSION['email'] = $user['Email'];
+$_SESSION['email'] =
+    $user['Email'];
 
-$_SESSION['entra_claims'] = $claims;
+$_SESSION['entra_claims'] =
+    $claims;
 
-$_SESSION['entra_authenticated'] = true;
+$_SESSION['entra_authenticated'] =
+    true;
 
 error_log(
     'ENTRA CALLBACK: LOGIN SUCCESS'
@@ -487,6 +514,8 @@ error_log(
  * =====================================================
  */
 
-header('Location: ../../app.html');
+header(
+    'Location: ../../app.html'
+);
 
 exit;
