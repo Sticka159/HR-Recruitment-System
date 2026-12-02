@@ -17,6 +17,10 @@ switch ($state) {
             trim($_SESSION['username'] ?? '')
         );
 
+        $role = strtoupper(
+            trim($_SESSION['role'] ?? '')
+        );
+
         $department = $_SESSION['department'] ?? '';
 
         /*
@@ -25,7 +29,10 @@ switch ($state) {
          * =====================================================
          */
 
-        if ($username === 'jakubec') {
+        if (
+            $username === 'jakubec' &&
+            $role === 'TECHNOLOG'
+        ) {
 
             $allowedDepartments = [
                 'Montáže 1, 3',
@@ -70,7 +77,7 @@ switch ($state) {
 
         /*
          * =====================================================
-         * INSERT
+         * SQL INSERT
          * =====================================================
          */
 
@@ -182,3 +189,4 @@ switch ($state) {
         break;
 }
 
+?>

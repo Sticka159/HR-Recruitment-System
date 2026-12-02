@@ -1,11 +1,9 @@
+
 <?php
 
 session_start();
 
-header(
-    'Content-Type: application/json; charset=utf-8'
-);
-
+header('Content-Type: application/json; charset=utf-8');
 
 /*
  * =====================================================
@@ -25,7 +23,6 @@ if (
     exit;
 }
 
-
 /*
  * =====================================================
  * RETURN APPLICATION USER DATA
@@ -33,24 +30,17 @@ if (
  */
 
 echo json_encode([
-    "authenticated" =>
-        true,
+    "authenticated" => true,
 
-    "role" =>
-        $_SESSION['role']
-        ?? "",
+    "user_id" => $_SESSION['user_id'] ?? null,
 
-    "department" =>
-        $_SESSION['department']
-        ?? "",
+    "role" => $_SESSION['role'] ?? "",
 
-    "email" =>
-        $_SESSION['email']
-        ?? "",
+    "department" => $_SESSION['department'] ?? "",
 
-    "username" =>
-        $_SESSION['username']
-        ?? ""
+    "email" => $_SESSION['email'] ?? "",
+
+    "username" => $_SESSION['username'] ?? ""
 ]);
 
 exit;

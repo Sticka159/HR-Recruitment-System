@@ -23,11 +23,13 @@ function formatRequestDates(&$row)
     ];
 
     foreach ($dateFields as $field => $format) {
+
         if (
             isset($row[$field]) &&
             $row[$field] instanceof DateTimeInterface
         ) {
-            $row[$field] = $row[$field]->format($format);
+            $row[$field] =
+                $row[$field]->format($format);
         }
     }
 }
@@ -62,9 +64,18 @@ switch ($state) {
 
         $role = $_SESSION['role'] ?? '';
         $department = $_SESSION['department'] ?? '';
-        $username = strtolower($_SESSION['username'] ?? '');
+
+        $username = strtolower(
+            trim($_SESSION['username'] ?? '')
+        );
 
         $params = [];
+
+        /*
+         * =====================================================
+         * AKTIVNÍ POŽADAVKY / HISTORIE
+         * =====================================================
+         */
 
         if ($view === 'history') {
 
@@ -93,9 +104,15 @@ switch ($state) {
             ";
         }
 
+        /*
+         * =====================================================
+         * OMEZENÍ PODLE ROLE A STŘEDISKA
+         * =====================================================
+         */
+
         if (strtoupper($role) === 'TECHNOLOG') {
 
-            // Výjimka pouze pro Zdeňka Jakubce
+            // Výjimka pouze pro Jakubce
             if ($username === 'jakubec') {
 
                 $where .= "
@@ -107,8 +124,8 @@ switch ($state) {
 
             } else {
 
-                // Ostatní technologové zůstávají omezeni
-                // pouze na své vlastní středisko.
+                // Ostatní technologové vidí pouze
+                // požadavky svého střediska.
 
                 $where .= "
                     AND r.Department = ?
@@ -117,6 +134,12 @@ switch ($state) {
                 $params[] = $department;
             }
         }
+
+        /*
+         * =====================================================
+         * SQL DOTAZ
+         * =====================================================
+         */
 
         $sql = "
             SELECT

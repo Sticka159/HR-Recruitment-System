@@ -1,3 +1,4 @@
+
 import {
     createRequest,
     updateRequest
@@ -45,22 +46,35 @@ export function initModal(user) {
     window.closeModal = closeModal;
 }
 
+/*
+ * =====================================================
+ * OVĚŘENÍ UŽIVATELE
+ * =====================================================
+ */
+
 function isJakubec() {
 
-    const username =
-        (
-            currentUser?.username ||
-            currentUser?.Username ||
-            ""
-        ).toLowerCase();
+    const username = (
+        currentUser?.username ||
+        currentUser?.Username ||
+        ""
+    ).trim().toLowerCase();
 
     return username === "jakubec";
 }
+
+/*
+ * =====================================================
+ * NASTAVENÍ VÝBĚRU STŘEDISKA
+ * =====================================================
+ */
 
 function setDepartmentOptions(selectedDepartment = "") {
 
     const department =
         document.getElementById("department");
+
+    if (!department) return;
 
     department.innerHTML = "";
 
@@ -68,10 +82,6 @@ function setDepartmentOptions(selectedDepartment = "") {
 
     // EDITACE EXISTUJÍCÍHO POŽADAVKU
     if (editingId !== null) {
-
-        // Při editaci zachováme původní středisko.
-        // Platí i pro HR a ADMIN, kteří mohou
-        // upravovat požadavky z jiných středisek.
 
         departments = [
             selectedDepartment
@@ -83,8 +93,7 @@ function setDepartmentOptions(selectedDepartment = "") {
     else if (isJakubec()) {
 
         departments = [
-            "Montáže 1, 3",
-            "Lakovna"
+            ...JAKUBEC_DEPARTMENTS
         ];
 
     }
@@ -119,6 +128,13 @@ function setDepartmentOptions(selectedDepartment = "") {
     department.disabled =
         editingId !== null || !isJakubec();
 }
+
+/*
+ * =====================================================
+ * NOVÝ POŽADAVEK
+ * =====================================================
+ */
+
 function openAddModal() {
 
     editingId = null;
@@ -142,6 +158,12 @@ function openAddModal() {
 
     showModal();
 }
+
+/*
+ * =====================================================
+ * EDITACE POŽADAVKU
+ * =====================================================
+ */
 
 export function openEditModal(row) {
 
@@ -192,14 +214,19 @@ export function openEditModal(row) {
     showModal();
 }
 
+/*
+ * =====================================================
+ * VIDITELNOST POLÍ PODLE ROLE
+ * =====================================================
+ */
+
 function applyRoleVisibility() {
 
-    const role =
-        (
-            currentUser?.role ||
-            currentUser?.Role ||
-            ""
-        ).toUpperCase();
+    const role = (
+        currentUser?.role ||
+        currentUser?.Role ||
+        ""
+    ).toUpperCase();
 
     const isHR =
         role === "HR" ||
@@ -239,6 +266,12 @@ function applyRoleVisibility() {
     }
 }
 
+/*
+ * =====================================================
+ * VYČIŠTĚNÍ FORMULÁŘE
+ * =====================================================
+ */
+
 function clearFields() {
 
     [
@@ -262,6 +295,12 @@ function clearFields() {
     });
 }
 
+/*
+ * =====================================================
+ * OTEVŘENÍ / ZAVŘENÍ MODALU
+ * =====================================================
+ */
+
 function showModal() {
 
     document.getElementById("modal").style.display =
@@ -274,15 +313,18 @@ function closeModal() {
         "none";
 }
 
+/*
+ * =====================================================
+ * ULOŽENÍ POŽADAVKU
+ * =====================================================
+ */
+
 async function saveRequest() {
 
     const payload = {
 
         workerType:
         document.getElementById("workerType").value,
-
-        department:
-        document.getElementById("department").value,
 
         positionName:
         document.getElementById("positionName").value,
@@ -310,13 +352,16 @@ async function saveRequest() {
 
     let result;
 
-    if (editingId) {
+    if (editingId !== null) {
 
         payload.id = editingId;
 
         result = await updateRequest(payload);
 
     } else {
+
+        payload.department =
+            document.getElementById("department").value;
 
         result = await createRequest(payload);
     }
@@ -334,6 +379,12 @@ async function saveRequest() {
         console.error(result);
     }
 }
+
+/*
+ * =====================================================
+ * FORMÁTOVÁNÍ DATA
+ * =====================================================
+ */
 
 function formatInputDate(value) {
 
