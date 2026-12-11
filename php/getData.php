@@ -66,6 +66,13 @@ switch ($state) {
             trim($_SESSION['username'] ?? '')
         );
 
+        // DOČASNÁ DIAGNOSTIKA SESSION
+        error_log('GET_REQUESTS USER: ' . json_encode([
+                'username' => $_SESSION['username'] ?? null,
+                'role' => $_SESSION['role'] ?? null,
+                'department' => $_SESSION['department'] ?? null
+            ]));
+
         $params = [];
 
         if ($view === 'history') {
