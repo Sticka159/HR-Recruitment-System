@@ -1,3 +1,4 @@
+
 <?php
 
 require_once __DIR__ . '/db.php';
@@ -61,6 +62,9 @@ switch ($state) {
 
         $role = $_SESSION['role'] ?? '';
         $department = $_SESSION['department'] ?? '';
+        $username = strtolower(
+            trim($_SESSION['username'] ?? '')
+        );
 
         $params = [];
 
@@ -93,11 +97,27 @@ switch ($state) {
 
         if (strtoupper($role) === 'TECHNOLOG') {
 
-            $where .= "
-                AND r.Department = ?
-            ";
+            // Výjimka pouze pro Jakubce
+            if ($username === 'jakubec') {
 
-            $params[] = $department;
+                $where .= "
+                    AND r.Department IN (?, ?)
+                ";
+
+                $params[] = 'Montáže 1, 3';
+                $params[] = 'Lakovna';
+
+            } else {
+
+                // Ostatní technologové zůstávají
+                // omezeni na své vlastní středisko.
+
+                $where .= "
+                    AND r.Department = ?
+                ";
+
+                $params[] = $department;
+            }
         }
 
         $sql = "
