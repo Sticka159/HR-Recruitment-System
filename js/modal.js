@@ -1,3 +1,4 @@
+
 import {
     createRequest,
     updateRequest
@@ -9,6 +10,11 @@ import {
 
 let currentUser = null;
 let editingId = null;
+
+const JAKUBEC_DEPARTMENTS = [
+    "Montáže 1, 3",
+    "Lakovna"
+];
 
 export function initModal(user) {
 
@@ -52,6 +58,80 @@ export function initModal(user) {
         closeModal;
 }
 
+function isJakubec() {
+
+    const username = (
+        currentUser?.username ||
+        currentUser?.Username ||
+        ""
+    ).trim().toLowerCase();
+
+    return username === "jakubec";
+}
+
+function setDepartmentOptions(selectedDepartment = "") {
+
+    const department =
+        document.getElementById("department");
+
+    if (!department) return;
+
+    department.innerHTML = "";
+
+    // EDITACE – středisko zůstává uzamčené
+    if (editingId !== null) {
+
+        const option = document.createElement("option");
+
+        option.value = selectedDepartment;
+        option.textContent = selectedDepartment;
+
+        department.appendChild(option);
+
+        department.value = selectedDepartment;
+        department.disabled = true;
+
+        return;
+    }
+
+    // NOVÝ POŽADAVEK – JAKUBEC
+    if (isJakubec()) {
+
+        JAKUBEC_DEPARTMENTS.forEach(value => {
+
+            const option = document.createElement("option");
+
+            option.value = value;
+            option.textContent = value;
+
+            department.appendChild(option);
+        });
+
+        department.value =
+            selectedDepartment || JAKUBEC_DEPARTMENTS[0];
+
+        department.disabled = false;
+
+        return;
+    }
+
+    // NOVÝ POŽADAVEK – OSTATNÍ
+    const userDepartment =
+        currentUser?.department ||
+        currentUser?.Department ||
+        "";
+
+    const option = document.createElement("option");
+
+    option.value = userDepartment;
+    option.textContent = userDepartment;
+
+    department.appendChild(option);
+
+    department.value = userDepartment;
+    department.disabled = true;
+}
+
 function openAddModal() {
 
     editingId = null;
@@ -71,14 +151,7 @@ function openAddModal() {
         "positionsCountContainer"
     ).style.display = "block";
 
-    document.getElementById(
-        "department"
-    ).value =
-        currentUser.department || "";
-
-    document.getElementById(
-        "department"
-    ).readOnly = true;
+    setDepartmentOptions();
 
     applyRoleVisibility();
 
@@ -107,14 +180,9 @@ export function openEditModal(row) {
     ).value =
         row.WorkerType || "";
 
-    document.getElementById(
-        "department"
-    ).value =
-        row.Department || "";
-
-    document.getElementById(
-        "department"
-    ).readOnly = true;
+    setDepartmentOptions(
+        row.Department || ""
+    );
 
     document.getElementById(
         "positionName"
@@ -323,6 +391,11 @@ async function saveRequest() {
             );
 
     } else {
+
+        payload.department =
+            document.getElementById(
+                "department"
+            ).value;
 
         result =
             await createRequest(
