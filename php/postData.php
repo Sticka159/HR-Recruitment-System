@@ -48,13 +48,21 @@ switch ($state) {
             )
         ";
 
-        $positionsCount =
-            max(
-                1,
-                intval(
-                    $_POST['positionsCount'] ?? 1
-                )
-            );
+        $positionsCount = max(
+            1,
+            intval($_POST['positionsCount'] ?? 1)
+        );
+
+        // Diagnostika střediska v Azure Log Stream
+        error_log(
+            'POST DEPARTMENT: ' .
+            ($_POST['department'] ?? 'CHYBÍ')
+        );
+
+        error_log(
+            'SESSION DEPARTMENT: ' .
+            ($_SESSION['department'] ?? 'CHYBÍ')
+        );
 
         $params = [
 
@@ -62,8 +70,6 @@ switch ($state) {
 
             $_POST['workerType'] ?? '',
 
-            // Použije vybrané středisko z formuláře.
-            // Pokud není předáno, použije středisko ze session.
             $_POST['department'] ?? $_SESSION['department'] ?? '',
 
             $_POST['positionName'] ?? '',
@@ -83,11 +89,7 @@ switch ($state) {
             $_POST['note'] ?? ''
         ];
 
-        for (
-            $i = 0;
-            $i < $positionsCount;
-            $i++
-        ) {
+        for ($i = 0; $i < $positionsCount; $i++) {
 
             $stmt = sqlsrv_query(
                 $conn,
