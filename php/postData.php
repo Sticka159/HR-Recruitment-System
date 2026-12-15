@@ -1,3 +1,4 @@
+
 <?php
 
 require 'db.php';
@@ -61,7 +62,9 @@ switch ($state) {
 
             $_POST['workerType'] ?? '',
 
-            $_SESSION['department'],
+            // Použije vybrané středisko z formuláře.
+            // Pokud není předáno, použije středisko ze session.
+            $_POST['department'] ?? $_SESSION['department'] ?? '',
 
             $_POST['positionName'] ?? '',
 
